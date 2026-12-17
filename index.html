@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Electronic Solutions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f3f6;color:#222}
+header{background:#123c69;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0 0 7px}
+header p{margin:0}
+.container{padding:15px}
+.card{background:white;padding:16px;margin-bottom:14px;border-radius:12px;box-shadow:0 2px 7px #ccc}
+button{background:#1769aa;color:white;border:0;padding:12px;border-radius:8px;width:100%;font-size:16px;margin-top:8px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #bbb;border-radius:7px;font-size:15px}
+label{font-weight:bold}
+h3{color:#123c69;margin-top:0}
+.item{border-bottom:1px solid #ddd;padding:12px 0}
+.item img{width:100%;max-height:200px;object-fit:contain}
+.small{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h2>PIXEL ELECTRONIC SOLUTIONS</h2>
+<p>Sales & Service | Electronics</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Dashboard</h3>
+<p>Welcome to Pixel Electronic Solutions</p>
+<p>Customer & Service Management</p>
+</div>
+
+<div class="card">
+<h3>പുതിയ സർവീസ് രജിസ്റ്റർ</h3>
+
+<label>Customer Name</label>
+<input id="name" placeholder="ഉപഭോക്താവിന്റെ പേര്">
+
+<label>Mobile Number</label>
+<input id="phone" type="tel" placeholder="ഫോൺ നമ്പർ">
+
+<label>Product</label>
+<select id="product">
+<option>LED TV</option>
+<option>LCD TV</option>
+<option>Home Theatre</option>
+<option>Amplifier</option>
+<option>Sound Bar</option>
+<option>Induction Cooker</option>
+<option>Microwave Oven</option>
+<option>Fan</option>
+<option>Other</option>
+</select>
+
+<label>Complaint</label>
+<textarea id="complaint" placeholder="ഉണ്ടായ തകരാർ"></textarea>
+
+<label>Product Photo</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+
+<button onclick="saveJob()">Save Service</button>
+</div>
+
+<div class="card">
+<h3>സർവീസ് റെക്കോർഡുകൾ</h3>
+<div id="records">ഇതുവരെ റെക്കോർഡുകൾ ഇല്ല.</div>
+</div>
+
+</div>
+
+<script>
+function saveJob(){
+let name=document.getElementById('name').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let product=document.getElementById('product').value;
+let complaint=document.getElementById('complaint').value.trim();
+let file=document.getElementById('photo').files[0];
+
+if(!name || !phone){
+alert('പേരും ഫോൺ നമ്പറും നൽകുക');
+return;
+}
+
+let records=JSON.parse(localStorage.getItem('pixelJobs')||'[]');
+
+function finish(photo){
+records.unshift({
+name,phone,product,complaint,photo,
+date:new Date().toLocaleString()
+});
+localStorage.setItem('pixelJobs',JSON.stringify(records));
+document.getElementById('name').value='';
+document.getElementById('phone').value='';
+document.getElementById('complaint').value='';
+document.getElementById('photo').value='';
+showRecords();
+alert('Service Saved Successfully');
+}
+
+if(file){
+let reader=new FileReader();
+reader.onload=e=>finish(e.target.result);
+reader.readAsDataURL(file);
+}else{
+finish('');
+}
+}
+
+function showRecords(){
+let records=JSON.parse(localStorage.getItem('pixelJobs')||'[]');
+let html='';
+records.forEach((r,i)=>{
+html+=`<div class="item">
+<b>${i+1}. ${escapeHTML(r.name)}</b>
+<p>${escapeHTML(r.phone)} | ${escapeHTML(r.product)}</p>
+<p>${escapeHTML(r.complaint)}</p>
+${r.photo?'<img src="'+r.photo+'">':''}
+<p class="small">${escapeHTML(r.date)}</p>
+<button onclick="deleteJob(${i})">Delete</button>
+</div>`;
+});
+document.getElementById('records').innerHTML=html||'ഇതുവരെ റെക്കോർഡുകൾ ഇല്ല.';
+}
+
+function escapeHTML(s){
+return String(s||'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function deleteJob(i){
+if(confirm('ഈ റെക്കോർഡ് ഡിലീറ്റ് ചെയ്യണോ?')){
+let records=JSON.parse(localStorage.getItem('pixelJobs')||'[]');
+records.splice(i,1);
+localStorage.setItem('pixelJobs',JSON.stringify(records));
+showRecords();
+}
+}
+
+showRecords();
+</script>
+</body>
+</html>
